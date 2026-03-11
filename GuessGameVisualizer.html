@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Guess Game – Visualizer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        padding: 20px;
+      }
+
+      h1 {
+        margin-bottom: 5px;
+      }
+
+      input {
+        width: 200px;
+        padding: 8px;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 8px 14px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-left: 8px;
+      }
+
+      #chart {
+        display: flex;
+        align-items: flex-end;
+        height: 80px;
+        margin-top: 30px;
+        border-left: 2px solid #333;
+        border-bottom: 2px solid #333;
+        padding: 10px;
+        gap: 6px;
+      }
+
+      .bar {
+        width: 30px;
+        background: steelblue;
+        position: relative;
+        height: 60px;
+        opacity: 0.5;
+      }
+
+      .bar.low {
+        background: orange;
+        opacity: 1;
+      }
+
+      .bar.high {
+        background: crimson;
+        opacity: 1;
+      }
+
+      .bar.mid {
+        background: limegreen;
+        opacity: 1;
+      }
+
+      .bar span {
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+      }
+
+      #info {
+        margin-top: 20px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Guess Game – Animation</h1>
+    <p>Enter n (max number):</p>
+    <input id="inputN" value="10" />
+    <p>Enter pick (number to guess):</p>
+    <input id="inputPick" value="6" />
+    <button onclick="start()">Start Animation</button>
+    <button onclick="step()">Step</button>
+
+    <div id="chartWrapper" style="position: relative">
+      <div id="chart"></div>
+    </div>
+
+    <div id="info"></div>
+
+    <script>
+      let n, pick, low, high, mid, done;
+
+      function start() {
+        n = parseInt(document.getElementById("inputN").value);
+        pick = parseInt(document.getElementById("inputPick").value);
+        if (isNaN(n) || n < 1) {
+          alert("Enter a valid n >= 1");
+          return;
+        }
+        if (isNaN(pick) || pick < 1 || pick > n) {
+          alert("Pick must be between 1 and n");
+          return;
+        }
+        low = 1;
+        high = n;
+        done = false;
+        draw();
+        document.getElementById("info").innerHTML = "";
+      }
+
+      function step() {
+        if (done) return;
+        if (low > high) {
+          document.getElementById("info").innerHTML += "<br><strong>❌ Not found!</strong>";
+          done = true;
+          return;
+        }
+        mid = Math.floor(low + (high - low) / 2);
+        let result;
+        if (mid === pick) {
+          result = 0;
+        } else if (mid < pick) {
+          result = 1;
+        } else {
+          result = -1;
+        }
+        if (result === 0) {
+          document.getElementById("info").innerHTML = `Guess: ${mid} → 🎯 Correct!`;
+          done = true;
+        } else if (result === 1) {
+          document.getElementById("info").innerHTML = `Guess: ${mid} → Pick is higher!`;
+          low = mid + 1;
+        } else {
+          document.getElementById("info").innerHTML = `Guess: ${mid} → Pick is lower!`;
+          high = mid - 1;
+        }
+        draw();
+      }
+
+      function draw() {
+        const chart = document.getElementById("chart");
+        chart.innerHTML = "";
+        for (let i = 1; i <= n; i++) {
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          if (i === low) bar.classList.add("low");
+          if (i === high) bar.classList.add("high");
+          if (i === mid) bar.classList.add("mid");
+          const label = document.createElement("span");
+          label.textContent = i;
+          bar.appendChild(label);
+          chart.appendChild(bar);
+        }
+      }
+    </script>
+  </body>
+</html>
